@@ -65,8 +65,12 @@ This helper is restricted to localhost, warms the summary cache explicitly, caps
 
 ## Published-site verification
 
-The Cloudflare site at https://relay-support-desk.shaktiram.workers.dev passed all 13 workflow checks again, plus a check for JavaScript/console errors: **14 checks passed, zero runtime console errors**. Direct navigation to a ticket URL returned HTTP 200 with the configured CSP, anti-framing, MIME-sniffing, referrer, and permissions headers. The live build was also captured at desktop and mobile widths for visual review.
+Before connecting the backend, the Cloudflare browser preview passed all 13 workflow checks, plus a check for JavaScript/console errors: **14 checks passed, zero runtime console errors**. Direct navigation to a ticket URL returned HTTP 200 with the configured CSP, anti-framing, MIME-sniffing, referrer, and permissions headers. That build was also captured at desktop and mobile widths for visual review.
+
+On 11 December 2026, the Render API deployment became live. Its `/health/ready` returned HTTP 200. Authenticated requests to both Northstar and Orbit reported `.NET 10.0.16`, their expected alpha/beta databases, and connected PostgreSQL/Redis. The initial bounded list responses returned 12 of 48 and 12 of 24 tickets respectively. The API's preflight response allowed the exact Cloudflare frontend origin.
+
+The Cloudflare site was then deployed with its real API configuration. **All eight connected browser checks passed against the hosted frontend and hosted API**, including HTTP 201 creation, exposed trace headers, replies and versioned status changes surviving reload, a durable CSV export, live database/cache diagnostics, real HTTP 429 throttling, and recovery from an injected network failure. The check created one fictional verification ticket in the shared demo. Production and preview builds, CSP bootstrap checks, Wrangler's dry run, and GitHub CI passed. The live frontend's HTML and CSP were checked after deployment propagation.
 
 ## Deployment boundary
 
-Cloudflare hosts the Angular preview only. PostgreSQL, Redis, and the .NET worker are validated locally and prepared for a later Render deployment. Browser-local changes are not synchronized between visitors or devices. Hosted API uptime, cloud database durability, multi-replica load, and external email delivery are not claimed.
+Cloudflare hosts Angular connected to the Render .NET API, PostgreSQL, Redis, and the in-process outbox worker. Hosted demo changes are shared between visitors. The optional browser preview remains separate; its old IndexedDB data is not uploaded. Both tenant databases share one PostgreSQL instance. Free compute sleeps when idle, and the database expires on 10 January 2027. Continuous uptime, disaster recovery, multi-replica load, and external email delivery are not claimed.

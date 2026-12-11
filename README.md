@@ -4,7 +4,7 @@
 
 **[Open the live demo](https://relay-support-desk.shaktiram.workers.dev)** · [Architecture](docs/architecture.md) · [Verification](docs/verification.md)
 
-The hosted application is an **interactive frontend preview**: fictional sample data is saved in your browser using IndexedDB. The real .NET API, PostgreSQL shards, Redis cache, and outbox worker run locally with Docker. The backend is prepared for Render and is not presented as hosted in the preview.
+The hosted application connects **Angular on Cloudflare to the .NET API on Render**, with PostgreSQL, Redis, and a durable outbox worker. Sample workspaces are shared, so use fictional data only. The free API sleeps when idle; opening the app can take about a minute. The free database expires on **10 January 2027** unless migrated or upgraded. See [hosting details](docs/deployment.md).
 
 ![Relay support inbox](docs/images/inbox.webp)
 
@@ -39,7 +39,7 @@ npm ci --prefix frontend
 npm --prefix frontend run start:preview
 ```
 
-The preview and connected builds use separate adapters. The normal `npm run build` targets the real API. `npm run build:preview` explicitly selects the browser adapter. No automatic fallback silently replaces a failed backend with demo data.
+The preview and connected builds use separate adapters. `npm run build` targets the hosted API through `environment.production.ts`; the development server uses the local proxy. `npm run build:preview` explicitly selects the browser adapter. No automatic fallback silently replaces a failed backend with demo data.
 
 ## Techniques, with a place to read each one
 
@@ -76,7 +76,7 @@ scripts/            # Local run, browser verification, and measurement helpers
 docs/               # Architecture, deployment, and verification notes
 docker-compose.yml  # API + two PostgreSQL shards + Redis
 render.yaml         # Free Render demo stack; PostgreSQL expires after 30 days
-wrangler.jsonc      # Cloudflare static frontend preview
+wrangler.jsonc      # Cloudflare Angular frontend
 ```
 
 Small Angular components use inline templates. Shared design tokens and layout rules live in [styles.css](frontend/src/styles.css). Framework configuration and database migrations remain in their normal locations.
@@ -98,7 +98,7 @@ Browser workflows are reproducible through the Playwright CLI with [browser-smok
 
 ## Deployment and tradeoffs
 
-See [deployment.md](docs/deployment.md) for Cloudflare preview hosting and the later Render connection. **Free services only** is the hosting constraint. No paid Cloudflare container or managed database is provisioned by this repository.
+See [deployment.md](docs/deployment.md) for the Cloudflare frontend and Render backend. **Free services only** is the hosting constraint. The hosted shards are two databases on one PostgreSQL instance; Docker uses two separate instances. No paid compute or database plan is selected by this repository.
 
 See [architecture.md](docs/architecture.md) for request flows, consistency boundaries, failure behavior, and a suggested interview walkthrough.
 

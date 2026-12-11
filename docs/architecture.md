@@ -14,7 +14,7 @@ flowchart LR
     G --> H[In-app notifications / CSV exports]
 ```
 
-The Cloudflare frontend preview has a different, explicit path: **Angular → browser IndexedDB**. It demonstrates UI behavior and local optimistic updates. It does not simulate API latency, Redis hit rates, server-side access security, or running background workers. Its Engineering page states this boundary.
+The live Cloudflare frontend uses the Render API shown above. The optional `build:preview` configuration has a separate, explicit path: **Angular → browser IndexedDB**. It demonstrates UI behavior and local optimistic updates. It does not simulate API latency, Redis hit rates, server-side access security, or running background workers. Its Engineering page states this boundary.
 
 ## Read path
 
@@ -54,7 +54,7 @@ Failures retry with exponential delay and jitter; the fifth failed attempt enter
 
 Docker runs two separate PostgreSQL containers and volumes. The mapping is explicit and stable: Northstar → alpha, Orbit → beta. The app enforces tenant filters even if several tenants later share a database. There is no cross-tenant dashboard or cross-shard transaction. Moving a tenant between shards requires a migration procedure; changing the map alone does not move data.
 
-When deploying on a free database provider, two databases on one physical service can demonstrate routing and isolation, but do not demonstrate independent physical scalability. This distinction should be made in a portfolio presentation.
+The free Render deployment uses two databases on one PostgreSQL instance. It demonstrates routing and isolation, but does not provide independent physical scalability or failure isolation between shards.
 
 ## Suggested demonstration
 
@@ -67,4 +67,4 @@ When deploying on a free database provider, two databases on one physical servic
 7. Show the outbox tests: atomic commits, expired-lease recovery, idempotent delivery, and poison-message dead letters.
 8. Stop only the local Relay Redis container, verify database-backed reads and degraded readiness, then restart it. Explain the fallback’s limits.
 
-The last six steps require the real local API. The hosted browser preview makes this distinction explicit.
+The hosted API supports the request-level demonstrations. Run worker failure tests and controlled Redis outages locally; do not interrupt shared hosted infrastructure for an interview demonstration. The optional browser preview does not reproduce these backend behaviors.
