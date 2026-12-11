@@ -42,7 +42,7 @@ services:
     name: relay-support-cache
     plan: free
     region: singapore
-    maxmemoryPolicy: volatile_lru
+    maxmemoryPolicy: volatile-lru
     persistenceMode: "off"
     ipAllowList: []
 databases:
