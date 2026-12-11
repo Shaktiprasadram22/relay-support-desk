@@ -18,19 +18,25 @@ The preview includes fictional data and writes only to the visitor’s browser. 
 
 ## Prepared deployment: .NET on Render
 
-`render.yaml` describes **one free Docker web service**. It does not create paid resources or ephemeral databases. Before applying it, supply:
+The Render Blueprint describes this **free demonstration stack in Singapore**. Planning it does not create its resources; applying the reviewed plan does.
 
-- A persistent PostgreSQL connection for `ConnectionStrings__alpha`.
-- A persistent PostgreSQL connection for `ConnectionStrings__beta`.
-- A Redis connection for `ConnectionStrings__redis`.
-- The actual Cloudflare site origin in `Cors__Origins__0`.
-- A generated signing secret of at least 32 bytes (`Auth__SigningKey`; the blueprint generates one).
+| Resource | Plan | Behavior |
+| --- | --- | --- |
+| `relay-support-api` | Free Docker web service | Runs ASP.NET Core and the outbox worker; sleeps when idle |
+| `relay-support-data` | Free PostgreSQL 17 instance | Contains `relay_alpha` and `relay_beta`; expires after 30 days |
+| `relay-support-cache` | Free Redis-compatible Key Value | Cache/rate-limit state is lost on restart; business data stays in PostgreSQL |
 
-Use TLS according to each database provider’s connection instructions. Do not paste secrets into the repository or chat. The local `.env.example` values are deliberately public, development-only placeholders and must not be reused for hosting.
+Render generates the JWT signing secret and connects database/cache environment variables through Blueprint references. No secret values need to be copied into source code or chat. Both datastores have external IP access disabled; the API reaches them through Render's private network. The local `.env.example` values are deliberately public, development-only placeholders and must not be reused for hosting.
+
+[Connections.cs](../backend/Connections.cs) accepts Render's PostgreSQL/Redis URLs as well as the native strings used locally. It preserves escaped credentials, retains explicit TLS settings, and rejects unknown URL options. PostgreSQL URLs default to TLS `Require`. `ShardDatabases__beta=relay_beta` selects the second database on the same instance. With initialization enabled, EF migrations create that database when it does not exist and the supplied role has `CREATEDB` permission. This path is covered by an integration test against a real PostgreSQL instance.
+
+This deployment demonstrates two independently addressed databases **on one PostgreSQL instance**. It does not provide physical scaling or failure isolation between the shards. Docker Compose continues to demonstrate two separate PostgreSQL instances. Render supports [additional databases within one instance](https://render.com/docs/postgresql-creating-connecting#adding-multiple-databases-to-a-single-instance).
 
 The Render build context is the repository root, Dockerfile is `backend/Dockerfile`, and the API listens on port 8080. `/health/ready` checks both shards and Redis. Startup migrations and sample seeding are explicitly enabled by the blueprint. On an established production service, run migrations separately with suitable database permissions.
 
-Render’s free web services sleep after idle periods; the first request can take around a minute. The background worker sleeps with the web service. Free Render PostgreSQL databases expire after 30 days, so they are not silently provisioned here. External free-tier storage requires a separate account and its own quotas. Review the account’s bandwidth/build spend controls before deploying: selecting a free compute plan alone is not a universal billing cap. [Render free-service documentation](https://render.com/docs/free)
+Render’s free web services sleep after idle periods; the first request can take around a minute. The background worker sleeps with the web service. **The free PostgreSQL instance expires after 30 days.** Export/migrate both databases to another provider before expiry if the demo must remain available. The Blueprint never automatically upgrades a resource to a paid plan. Account bandwidth/build allowances still apply; selecting free compute alone is not a universal billing cap. [Render free-service documentation](https://render.com/docs/free)
+
+The Blueprint uses manual deploys and is planned with automatic Blueprint syncing disabled. Review its exact resource plan before applying it. Future code pushes do not automatically redeploy the Render API; trigger a deploy only after CI succeeds. Existing services in the workspace are not adopted by this Blueprint.
 
 Cloudflare’s native container hosting requires a paid Workers plan, so it is deliberately outside this free-only deployment. [Cloudflare Containers pricing](https://developers.cloudflare.com/containers/platform/pricing/)
 

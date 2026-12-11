@@ -1,10 +1,11 @@
-# Prepared deployment only. No resources are provisioned by this file alone.
-# Supply durable PostgreSQL and Redis credentials before creating the service.
+# Free demonstration deployment. Render's free PostgreSQL expires after 30 days.
+# Credentials are generated and linked inside Render; no secret values belong here.
 services:
   - type: web
     name: relay-support-api
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     healthCheckPath: /health/ready
@@ -15,16 +16,39 @@ services:
       - key: Auth__SigningKey
         generateValue: true
       - key: ConnectionStrings__alpha
-        sync: false
+        fromDatabase:
+          name: relay-support-data
+          property: connectionString
       - key: ConnectionStrings__beta
-        sync: false
+        fromDatabase:
+          name: relay-support-data
+          property: connectionString
+      - key: ShardDatabases__beta
+        value: relay_beta
       - key: ConnectionStrings__redis
-        sync: false
+        fromService:
+          type: keyvalue
+          name: relay-support-cache
+          property: connectionString
       - key: Cors__Origins__0
-        sync: false
+        value: https://relay-support-desk.shaktiram.workers.dev
       - key: Database__Initialize
         value: "true"
       - key: Demo__Enabled
         value: "true"
       - key: Demo__Seed
         value: "true"
+  - type: keyvalue
+    name: relay-support-cache
+    plan: free
+    region: singapore
+    maxmemoryPolicy: volatile_lru
+    persistenceMode: "off"
+    ipAllowList: []
+databases:
+  - name: relay-support-data
+    plan: free
+    region: singapore
+    databaseName: relay_alpha
+    postgresMajorVersion: "17"
+    ipAllowList: []

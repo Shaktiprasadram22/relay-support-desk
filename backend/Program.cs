@@ -13,7 +13,7 @@ builder.Services.AddRelayAuthentication(builder.Configuration).AddRelayRateLimit
 builder.Services.AddSingleton<Sharding>(); builder.Services.AddSingleton<Observability>(); builder.Services.AddSingleton<Caching>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(services =>
 {
-    var options = ConfigurationOptions.Parse(services.GetRequiredService<IConfiguration>().GetConnectionString("redis") ?? throw new InvalidOperationException("ConnectionStrings:redis is required."));
+    var options = Connections.Redis(services.GetRequiredService<IConfiguration>().GetConnectionString("redis") ?? throw new InvalidOperationException("ConnectionStrings:redis is required."));
     options.AbortOnConnectFail = false; options.ConnectTimeout = 1500; options.AsyncTimeout = 1500; options.ConnectRetry = 1;
     return ConnectionMultiplexer.Connect(options);
 });

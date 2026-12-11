@@ -11,8 +11,9 @@ public sealed class Sharding : IDisposable
     public static readonly Dictionary<string, string> TenantShards = new() { ["northstar"] = "alpha", ["orbit"] = "beta" };
     public Sharding(IConfiguration config)
     {
-        sources = new[] { "alpha", "beta" }.ToDictionary(name => name, name => NpgsqlDataSource.Create(
-            config.GetConnectionString(name) ?? throw new InvalidOperationException($"ConnectionStrings:{name} is required.")));
+        sources = new[] { "alpha", "beta" }.ToDictionary(name => name, name => NpgsqlDataSource.Create(Connections.Postgres(
+            config.GetConnectionString(name) ?? throw new InvalidOperationException($"ConnectionStrings:{name} is required."),
+            config[$"ShardDatabases:{name}"])));
     }
     public AppDbContext Open(string tenant)
     {

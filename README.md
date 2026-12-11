@@ -63,6 +63,7 @@ The preview and connected builds use separate adapters. The normal `npm run buil
 | Auditing | [AppDbContext.cs](backend/AppDbContext.cs) | Actor and event history committed with ticket changes |
 | Observability | [Observability.cs](backend/Observability.cs), [Program.cs](backend/Program.cs) | Structured logs, trace IDs, timing, counters, health probes |
 | Security boundaries | [Authentication.cs](backend/Authentication.cs), [_headers](frontend/public/_headers) | Verified tokens, server-enforced roles, CSP, validation, safe CSV escaping |
+| Managed-provider configuration | [Connections.cs](backend/Connections.cs), [render.yaml](render.yaml) | Secret references, escaped connection URLs, TLS, and database overrides |
 
 ## Simple structure
 
@@ -74,7 +75,7 @@ tests/              # Integration tests against real PostgreSQL and Redis
 scripts/            # Local run, browser verification, and measurement helpers
 docs/               # Architecture, deployment, and verification notes
 docker-compose.yml  # API + two PostgreSQL shards + Redis
-render.yaml         # Prepared free-plan API service; external storage required
+render.yaml         # Free Render demo stack; PostgreSQL expires after 30 days
 wrangler.jsonc      # Cloudflare static frontend preview
 ```
 

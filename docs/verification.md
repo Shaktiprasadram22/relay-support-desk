@@ -4,7 +4,7 @@ Checked on 11 December 2026. These are observations of this implementation, not 
 
 ## Automated backend checks
 
-**17 integration tests passed** against two real PostgreSQL 17 databases and Redis 7.4, using .NET SDK 10.0.405. Tests use dedicated `relay_test_alpha`, `relay_test_beta`, and Redis database 1. They do not substitute in-memory databases.
+**23 backend tests passed**: 18 integration checks using real PostgreSQL 17/Redis 7.4 as applicable, plus five connection-configuration checks, using .NET SDK 10.0.405. Tests use dedicated `relay_test_alpha`, `relay_test_beta`, and Redis database 1. They do not substitute in-memory databases.
 
 Coverage includes unauthenticated and viewer access, forged tenant headers, cross-tenant reads, bounded input and pagination, scoped cursors, concurrent duplicate creation, changed-payload idempotency conflicts, stale version conflicts, HTTP ETags, cache invalidation, transactional audit/outbox writes, reply versions, expired leases, duplicate delivery, dead letters, durable CSV exports, shared rate limits across two API instances, and matching error trace headers.
 
@@ -15,6 +15,10 @@ bash scripts/test-backend.sh
 ```
 
 The repository's GitHub Actions workflow runs this suite with fresh service containers and builds both frontend configurations.
+
+The managed-provider checks cover URL credentials containing escaped punctuation, TLS settings, existing native connection strings, rejection of unsupported options, and automatic migration of a new second database on one PostgreSQL instance.
+
+A Docker smoke check also ran the API with provider-style PostgreSQL and Redis URLs, using two newly created databases on one local PostgreSQL instance. Readiness returned 200; Northstar returned 48 sample tickets, Orbit returned 24, both reported the expected shard, and Redis was connected. The temporary container and databases were removed afterward. This verifies the deployment configuration locally; it is not a claim that Render has been deployed.
 
 The multi-stage Docker image also built successfully. The API runs as the non-root `app` user (UID 1654), and its readiness endpoint reported both databases and Redis healthy.
 

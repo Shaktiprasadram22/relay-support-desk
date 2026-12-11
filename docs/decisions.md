@@ -13,7 +13,7 @@ Navigation: Inbox, Insights, Activity, Engineering. Ticket detail is a dedicated
 - Public repository: `Shaktiprasadram22/relay-support-desk`.
 - Free services only.
 - Deploy the Angular frontend preview to Cloudflare Workers Static Assets now.
-- Build and validate the real .NET API locally, and prepare deployment to Render. Backend hosting waits for Render access and persistent database/cache credentials.
+- Build and validate the real .NET API locally, and prepare deployment to Render. Render access is now connected; the free API/database/cache Blueprint awaits review and application. Its PostgreSQL instance has a 30-day lifetime.
 - The hosted frontend explicitly labels its sample data and browser-local storage. It does not pretend to call a live .NET API or display invented backend measurements.
 
 ## Architecture
