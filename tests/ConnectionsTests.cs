@@ -48,6 +48,19 @@ public class ConnectionsTests
     }
 
     [Fact]
+    public void DockerRedisHostnameRemainsANativeEndpoint()
+    {
+        foreach (var value in new[] { "redis:6379", "redis:6379,abortConnect=false" })
+        {
+            var options = Connections.Redis(value);
+            var endpoint = Assert.IsType<DnsEndPoint>(Assert.Single(options.EndPoints));
+            Assert.Equal("redis", endpoint.Host);
+            Assert.Equal(6379, endpoint.Port);
+            Assert.False(options.Ssl);
+        }
+    }
+
+    [Fact]
     public void UnknownConnectionOptionsFailInsteadOfSilentlyWeakeningConfiguration()
     {
         Assert.Throws<ArgumentException>(() => Connections.Postgres("postgresql://demo:example@db.example.com/alpha?sslmode=invalid"));

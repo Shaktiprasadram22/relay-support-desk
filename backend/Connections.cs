@@ -58,9 +58,13 @@ public static class Connections
 
     public static ConfigurationOptions Redis(string value)
     {
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme is not ("redis" or "rediss"))
+        // A native endpoint such as "redis:6379" is also a syntactically valid opaque URI.
+        // Only an explicit URL prefix selects URL parsing; ordinary endpoints go to StackExchange.Redis.
+        if (!value.StartsWith("redis://", StringComparison.OrdinalIgnoreCase) &&
+            !value.StartsWith("rediss://", StringComparison.OrdinalIgnoreCase))
             return ConfigurationOptions.Parse(value);
-        if (string.IsNullOrEmpty(uri.Host) || uri.Query.Length > 0 || uri.Fragment.Length > 0)
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
+            string.IsNullOrEmpty(uri.Host) || uri.Query.Length > 0 || uri.Fragment.Length > 0)
             throw new ArgumentException("The Redis URL must include a host, without query options or a fragment.");
         var options = new ConfigurationOptions { Ssl = uri.Scheme == "rediss" };
         options.EndPoints.Add(uri.Host, uri.Port > 0 ? uri.Port : 6379);
