@@ -1,0 +1,35 @@
+{
+  "name": "relay-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "ng serve --host 127.0.0.1",
+    "start:preview": "ng serve --configuration preview --host 127.0.0.1",
+    "build": "ng build --configuration production",
+    "build:preview": "ng build --configuration production,preview",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+  },
+  "private": true,
+  "packageManager": "npm@9.2.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

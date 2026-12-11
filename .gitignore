@@ -1,0 +1,15 @@
+**/node_modules/
+**/dist/
+**/bin/
+**/obj/
+**/.angular/
+**/.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.user
+output/
+.playwright-cli/
+TestResults/
+**/.vscode/

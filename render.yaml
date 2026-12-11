@@ -1,0 +1,30 @@
+# Prepared deployment only. No resources are provisioned by this file alone.
+# Supply durable PostgreSQL and Redis credentials before creating the service.
+services:
+  - type: web
+    name: relay-support-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ASPNETCORE_HTTP_PORTS
+        value: "8080"
+      - key: Auth__SigningKey
+        generateValue: true
+      - key: ConnectionStrings__alpha
+        sync: false
+      - key: ConnectionStrings__beta
+        sync: false
+      - key: ConnectionStrings__redis
+        sync: false
+      - key: Cors__Origins__0
+        sync: false
+      - key: Database__Initialize
+        value: "true"
+      - key: Demo__Enabled
+        value: "true"
+      - key: Demo__Seed
+        value: "true"

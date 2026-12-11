@@ -1,0 +1,59 @@
+name: Verify Relay
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: relay-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm --prefix frontend run build:preview
+      - run: python3 scripts/check-assets.py
+      - run: npm --prefix frontend run build
+      - run: python3 scripts/check-assets.py
+      - run: npm --prefix frontend audit --omit=dev
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      alpha:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: relay_test_alpha
+          POSTGRES_USER: relay
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['55432:5432']
+        options: --health-cmd "pg_isready -U relay -d relay_test_alpha" --health-interval 5s --health-timeout 3s --health-retries 20
+      beta:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: relay_test_beta
+          POSTGRES_USER: relay
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['55433:5432']
+        options: --health-cmd "pg_isready -U relay -d relay_test_beta" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports: ['56379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      RELAY_TEST_ALPHA: Host=localhost;Port=55432;Database=relay_test_alpha;Username=relay;Password=ci-only-password
+      RELAY_TEST_BETA: Host=localhost;Port=55433;Database=relay_test_beta;Username=relay;Password=ci-only-password
+      RELAY_TEST_REDIS: localhost:56379,defaultDatabase=1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/Relay.Tests.csproj --configuration Release --logger 'console;verbosity=minimal'

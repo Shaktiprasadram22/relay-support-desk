@@ -1,0 +1,60 @@
+name: relay
+services:
+  shard-alpha:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: relay_alpha
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env from .env.example}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["alpha-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay -d relay_alpha"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  shard-beta:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: relay_beta
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env from .env.example}
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["beta-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay -d relay_beta"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
+    ports: ["127.0.0.1:56379:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__alpha: Host=shard-alpha;Database=relay_alpha;Username=relay;Password=${POSTGRES_PASSWORD};Maximum Pool Size=20
+      ConnectionStrings__beta: Host=shard-beta;Database=relay_beta;Username=relay;Password=${POSTGRES_PASSWORD};Maximum Pool Size=20
+      ConnectionStrings__redis: redis:6379
+      Auth__SigningKey: ${AUTH_SIGNING_KEY:?Set AUTH_SIGNING_KEY in .env}
+      Database__Initialize: "true"
+      Demo__Enabled: "true"
+      Demo__Seed: "true"
+    ports: ["127.0.0.1:5080:8080"]
+    depends_on:
+      shard-alpha: { condition: service_healthy }
+      shard-beta: { condition: service_healthy }
+      redis: { condition: service_healthy }
+volumes:
+  alpha-data:
+  beta-data:
+  redis-data:
